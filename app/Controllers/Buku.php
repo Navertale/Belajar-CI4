@@ -55,43 +55,92 @@ class Buku extends BaseController
 
     public function simpan()
     {
-        $data = $this->ambilDataForm();
+         $rules = [
+        'kode_buku' => [
+            'label' => 'Kode Buku',
+            'rules' => 'required|min_length[3]|max_length[20]|alpha_numeric|is_unique[buku.kode_buku]',
+            'errors' => [
+                'required'      => '{field} wajib diisi.',
+                'alpha_numeric' => '{field} hanya boleh berisi huruf dan angka.',
+                'is_unique'     => 'Kode "{value}" sudah digunakan buku lain.',
+            ],
+        ],
+        'judul'   => ['label' => 'Judul Buku', 'rules' => 'required|min_length[2]|max_length[200]'],
+        'penulis' => ['label' => 'Penulis', 'rules' => 'required|min_length[2]|max_length[150]'],
+        'tahun'   => [
+            'label' => 'Tahun Terbit',
+            'rules' => 'permit_empty|integer|greater_than[1499]|less_than[2100]',
+            'errors' => [
+                'greater_than' => '{field} tidak boleh sebelum tahun 1500.',
+                'less_than'    => '{field} tidak boleh lebih dari tahun 2099.',
+            ],
+        ],
+        'stok' => [
+            'label' => 'Stok',
+            'rules' => 'required|integer|greater_than_equal_to[0]',
+            'errors' => ['greater_than_equal_to' => '{field} tidak boleh bernilai negatif.'],
+        ],
+        'isbn' => ['label' => 'ISBN', 'rules' => 'permit_empty|min_length[10]|max_length[20]'],
+    ];
 
-        if ($this->bukuModel->isKodeTaken($data['kode_buku'])) {
-            session()->setFlashdata('error', 'Kode buku sudah digunakan.');
-            return redirect()->back()->withInput();
-        }
-
-        $this->bukuModel->insert($data);
-        session()->setFlashdata('sukses', "Buku '{$data['judul']}' berhasil ditambahkan.");
-        return redirect()->to('/buku');
+    if (!$this->validate($rules)) {
+        return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
     }
 
-    public function edit(int $id): string
-    {
-        $buku = $this->bukuModel->find($id);
-        if (!$buku) {
-            throw new \CodeIgniter\Exceptions\PageNotFoundException('Buku tidak ditemukan');
-        }
-        return view('buku/form', [
-            'title'    => 'Edit Buku: ' . $buku['judul'],
-            'buku'     => $buku,
-            'kategori' => $this->kategoriModel->getDropdown(),
-        ]);
+    $data = $this->ambilDataForm();
+    $this->bukuModel->insert($data);
+    session()->setFlashdata('sukses', "Buku '{$data['judul']}' berhasil ditambahkan.");
+    return redirect()->to('/buku');
+}
+Lalu ganti method update() dengan:
+phppublic function update(int $id)
+{
+    $rules = [
+        'kode_buku' => [
+            'label' => 'Kode Buku',
+            'rules' => "required|min_length[3]|max_length[20]|is_unique[buku.kode_buku,id,{$id}]",
+            'errors' => ['is_unique' => 'Kode "{value}" sudah digunakan buku lain.'],
+        ],
+        'judul'   => 'required|min_length[2]|max_length[200]',
+        'penulis' => 'required|min_length[2]|max_length[150]',
+        'tahun'   => 'permit_empty|integer|greater_than[1499]|less_than[2100]',
+        'stok'    => 'required|integer|greater_than_equal_to[0]',
+        'isbn'    => 'permit_empty|min_length[10]|max_length[20]',
+    ];
+
+    if (!$this->validate($rules)) {
+        return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+    }
+
+    $data = $this->ambilDataForm();
+    $this->bukuModel->update($id, $data);
+    session()->setFlashdata('sukses', "Buku '{$data['judul']}' berhasil diperbarui.");
+    return redirect()->to('/buku');
     }
 
     public function update(int $id)
     {
-        $data = $this->ambilDataForm();
+       $rules = [
+        'kode_buku' => [
+            'label' => 'Kode Buku',
+            'rules' => "required|min_length[3]|max_length[20]|is_unique[buku.kode_buku,id,{$id}]",
+            'errors' => ['is_unique' => 'Kode "{value}" sudah digunakan buku lain.'],
+        ],
+        'judul'   => 'required|min_length[2]|max_length[200]',
+        'penulis' => 'required|min_length[2]|max_length[150]',
+        'tahun'   => 'permit_empty|integer|greater_than[1499]|less_than[2100]',
+        'stok'    => 'required|integer|greater_than_equal_to[0]',
+        'isbn'    => 'permit_empty|min_length[10]|max_length[20]',
+      ];
 
-        if ($this->bukuModel->isKodeTaken($data['kode_buku'], $id)) {
-            session()->setFlashdata('error', 'Kode buku sudah digunakan buku lain.');
-            return redirect()->back()->withInput();
-        }
+      if (!$this->validate($rules)) {
+        return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+      }
 
-        $this->bukuModel->update($id, $data);
-        session()->setFlashdata('sukses', "Buku '{$data['judul']}' berhasil diperbarui.");
-        return redirect()->to('/buku');
+     $data = $this->ambilDataForm();
+     $this->bukuModel->update($id, $data);
+     session()->setFlashdata('sukses', "Buku '{$data['judul']}' berhasil diperbarui.");
+     return redirect()->to('/buku');
     }
 
     public function hapus(int $id)
