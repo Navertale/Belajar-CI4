@@ -8,10 +8,10 @@ class Profil extends BaseController
         $data = [
             'title'    => 'Profil Mahasiswa',
             'npm'      => '2310010190',
-            'nama'     => 'Nama Kamu',
+            'nama'     => 'Syiefa Jihad Pratama',
             'prodi'    => 'Teknik Informatika',
             'angkatan' => '2023',
-            'ipk'      => 3.75,
+            'ipk'      => 3.85,
             'matkul'   => [
                 'Pemrograman Web 2',
                 'Basis Data',
